@@ -1,10 +1,24 @@
 # Semantic Product Search
 
-[Русская версия](README_RU.md) · [**Full analysis in Russian**](semantic_product_search_RU.ipynb)
+[Русская версия](README_RU.md) · [Russian notebook](semantic_product_search_RU.ipynb) · [English notebook](semantic_product_search_EN.ipynb)
 
 ## Business objective
 
 The project aims to improve search relevance in a clothing and footwear catalog. It compares lexical, vector, and hybrid retrieval for short queries, including requests that specify a brand or color. The primary criterion, **NDCG@10**, accounts for both graded relevance and position in the results.
+
+## Machine learning task
+
+This is retrieval and ranking of product cards for a text query. NDCG@10 uses graded relevance from 0 through 3. Binary metrics treat grades 2 and 3 as relevant.
+
+## Data and evaluation design
+
+The 200,000-row source was prepared into **48,376 clothing and footwear cards**. Variants are grouped by card identifier because judgments attach to the card. The controlled comparison uses **4,256 cards** in the assessor pool. This reduces the share of returned items treated as nonrelevant because they lack labels. Model selection uses **140 validation queries**, followed by a separate 300-query test. Relevance grades 2–3 count as positive for binary metrics, and NDCG retains the graded 0–3 scale.
+
+## Experiments
+
+1. **Lexical and vector baselines.** TF-IDF, BGE-M3, and EmbeddingGemma 2 were compared on the same pool. BGE-M3 reached validation NDCG@10 of 0.4058 versus 0.3875 for TF-IDF.
+2. **Attribute enrichment.** Brand was added to lexical representation and color to vector inputs. Each was evaluated separately with examples where the attribute affected ranking. Paired bootstrap resampling over queries quantified the uncertainty of the gains.
+3. **Hybrid ranking.** RRF combines card positions from the two rankings. The enriched hybrid led nine configurations at validation NDCG@10 of 0.5195 and was fixed before the test. Experiment parameters and metrics were recorded in MLflow, and retrieval logic is available in a separate module.
 
 ## Held-out results
 
@@ -23,16 +37,6 @@ The chosen hybrid reached **Recall@10 of 0.6522** and **HitRate@10 of 0.7500** i
 The notebooks include saved aggregate results from the original runs. Source records and private environment details are omitted.
 
 ![Evaluation metrics for the search configurations](results.png)
-
-## Data and evaluation design
-
-The 200,000-row source was prepared into **48,376 clothing and footwear cards**. Variants are grouped by card identifier because judgments attach to the card. The controlled comparison uses **4,256 cards** in the assessor pool. This reduces the share of returned items treated as nonrelevant because they lack labels. Model selection uses **140 validation queries**, followed by a separate 300-query test. Relevance grades 2–3 count as positive for binary metrics, and NDCG retains the graded 0–3 scale.
-
-## Experiments
-
-1. **Lexical and vector baselines.** TF-IDF, BGE-M3, and EmbeddingGemma 2 were compared on the same pool. BGE-M3 reached validation NDCG@10 of 0.4058 versus 0.3875 for TF-IDF.
-2. **Attribute enrichment.** Brand was added to lexical representation and color to vector inputs. Each was evaluated separately with examples where the attribute affected ranking. Paired bootstrap resampling over queries quantified the uncertainty of the gains.
-3. **Hybrid ranking.** RRF combines card positions from the two rankings. The enriched hybrid led nine configurations at validation NDCG@10 of 0.5195 and was fixed before the test. Experiment parameters and metrics were recorded in MLflow, and retrieval logic is available in a separate module.
 
 ## Interpretation
 
@@ -53,7 +57,7 @@ streamlit run app.py
 
 ## Project materials
 
-- [English overview — Analysis notebook](semantic_product_search_EN.ipynb)
+- [English notebook](semantic_product_search_EN.ipynb)
 - [search_pipeline.py](search_pipeline.py)
 - [app.py](app.py)
 - [App artifact preparation](prepare_app_artifacts.py), [experiment settings](models_config.json), and [UI dependencies](requirements-app.txt).
